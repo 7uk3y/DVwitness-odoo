@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_deepvault" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.deepvault</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="DeepVault Witness" name="deepvault_witness" data-string="DeepVault Witness">
+                    <block title="Account &amp; Trial Provisioning" name="deepvault_account_block">
+                        <setting string="Plan &amp; Quota Status">
+                            <div class="text-muted">Zero-content SHA-256 sealing powered by DeepVault</div>
+                            <div class="mt8">
+                                <strong><field name="deepvault_plan_tier" readonly="1"/></strong>
+                                <span class="ms-2"><field name="deepvault_quota_summary" readonly="1"/></span>
+                            </div>
+                            <div class="mt8">
+                                <button name="action_deepvault_start_trial"
+                                        string="Start 14-Day Free Trial"
+                                        type="object"
+                                        class="btn-primary me-2"
+                                        invisible="deepvault_api_key"/>
+                                <button name="action_deepvault_upgrade_pro"
+                                        string="Upgrade to Pro ($99/mo)"
+                                        type="object"
+                                        class="btn-secondary me-2"
+                                        invisible="not deepvault_api_key"/>
+                            </div>
+                        </setting>
+                        <setting string="MSP / Reseller Attribution" help="Optional partner code for MSP &amp; reseller tracking.">
+                            <field name="deepvault_partner_code" placeholder="e.g. MSP-ACME-01"/>
+                        </setting>
+                    </block>
+                    <block title="API Connection &amp; Sealing Policy" name="deepvault_api_block">
+                        <setting string="DeepVault API Endpoint">
+                            <field name="deepvault_api_url"/>
+                        </setting>
+                        <setting string="Tenant API Key">
+                            <field name="deepvault_api_key" password="True"/>
+                        </setting>
+                        <setting string="Default Attestation Meaning">
+                            <field name="deepvault_default_meaning"/>
+                        </setting>
+                        <setting string="Automatic PDF Sealing" help="Automatically seal PDF attachments generated on key business records.">
+                            <field name="deepvault_auto_seal_enabled"/>
+                            <div class="mt8" invisible="not deepvault_auto_seal_enabled">
+                                <label for="deepvault_auto_seal_models" class="me-2"/>
+                                <field name="deepvault_auto_seal_models"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Audit Exports" name="deepvault_exports_block" invisible="not deepvault_api_key">
+                        <setting string="Cryptographic Ledger &amp; Asset Manifest">
+                            <button name="action_deepvault_download_ledger"
+                                    string="Download Audit Ledger CSV"
+                                    type="object"
+                                    class="btn-secondary me-2"/>
+                            <button name="action_deepvault_download_manifest"
+                                    string="Download Asset Manifest CSV"
+                                    type="object"
+                                    class="btn-secondary"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

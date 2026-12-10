@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_attachment_form_deepvault" model="ir.ui.view">
+        <field name="name">ir.attachment.form.deepvault</field>
+        <field name="model">ir.attachment</field>
+        <field name="inherit_id" ref="base.view_attachment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_deepvault_seal"
+                            string="Seal with DeepVault"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="type != 'binary'"/>
+                    <button name="action_deepvault_open_dossier"
+                            string="View Dossier"
+                            type="object"
+                            invisible="not deepvault_subject_id"/>
+                    <button name="action_deepvault_refresh_status"
+                            string="Verify Status"
+                            type="object"
+                            invisible="not deepvault_subject_id"/>
+                    <field name="deepvault_status"
+                           widget="statusbar"
+                           statusbar_visible="unsealed,sealed,drifted"/>
+                </header>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="DeepVault Zero-Content Witness" invisible="type != 'binary'">
+                    <group>
+                        <field name="deepvault_status"
+                               widget="badge"
+                               decoration-success="deepvault_status == 'sealed'"
+                               decoration-danger="deepvault_status == 'drifted'"
+                               decoration-muted="deepvault_status == 'unsealed'"/>
+                        <field name="deepvault_meaning"/>
+                        <field name="deepvault_seal_count"/>
+                        <field name="deepvault_last_sealed_at"/>
+                    </group>
+                    <group>
+                        <field name="deepvault_subject_id"/>
+                        <field name="deepvault_sealed_hash"/>
+                        <field name="deepvault_current_hash"/>
+                        <field name="deepvault_audit_log_id"/>
+                        <field name="deepvault_system_seal_hash"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_attachment_tree_deepvault" model="ir.ui.view">
+        <field name="name">ir.attachment.tree.deepvault</field>
+        <field name="model">ir.attachment</field>
+        <field name="arch" type="xml">
+            <tree string="DeepVault Witnessed Attachments">
+                <field name="type" column_invisible="True"/>
+                <field name="deepvault_subject_id" column_invisible="True"/>
+                <field name="name"/>
+                <field name="res_model"/>
+                <field name="res_name"/>
+                <field name="deepvault_status"
+                       widget="badge"
+                       decoration-success="deepvault_status == 'sealed'"
+                       decoration-danger="deepvault_status == 'drifted'"
+                       decoration-muted="deepvault_status == 'unsealed'"/>
+                <field name="deepvault_seal_count"/>
+                <field name="deepvault_last_sealed_at"/>
+                <button name="action_deepvault_seal"
+                        string="Seal"
+                        type="object"
+                        icon="fa-shield"
+                        invisible="type != 'binary'"/>
+                <button name="action_deepvault_open_dossier"
+                        string="Dossier"
+                        type="object"
+                        icon="fa-certificate"
+                        invisible="not deepvault_subject_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_server_deepvault_seal_attachments" model="ir.actions.server">
+        <field name="name">Seal with DeepVault</field>
+        <field name="model_id" ref="base.model_ir_attachment"/>
+        <field name="binding_model_id" ref="base.model_ir_attachment"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_deepvault_seal()</field>
+    </record>
+
+    <record id="action_deepvault_attachments" model="ir.actions.act_window">
+        <field name="name">DeepVault Witness</field>
+        <field name="res_model">ir.attachment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_attachment_tree_deepvault"/>
+        <field name="domain">[('type', '=', 'binary'), ('res_model', 'not in', [False, 'ir.ui.view', 'ir.module.module', 'ir.ui.menu']), ('name', 'not ilike', 'web.assets_')]</field>
+    </record>
+
+    <menuitem id="menu_deepvault_root"
+              name="DeepVault Witness"
+              sequence="85"
+              web_icon="deepvault_witness,static/description/icon.png"/>
+
+    <menuitem id="menu_deepvault_attachments"
+              name="Witnessed Attachments"
+              parent="menu_deepvault_root"
+              action="action_deepvault_attachments"
+              sequence="10"/>
+</odoo>
