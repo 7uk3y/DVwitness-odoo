@@ -18,6 +18,7 @@
         'views/res_config_settings_views.xml',
     ],
     'images': [
+        'static/description/screenshot5.png',  
         'static/description/screenshot4.png',
         'static/description/screenshot1.png',
         'static/description/screenshot3.png',
