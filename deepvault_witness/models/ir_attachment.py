@@ -36,7 +36,7 @@ class IrAttachment(models.Model):
     deepvault_status = fields.Selection(
         [
             ('unsealed', 'Unsealed'),
-            ('sealed', 'Sealed (Clean)'),
+            ('sealed', 'Sealed'),
             ('drifted', 'Drifted (Tamper Alert)'),
         ],
         string='DeepVault Status',
@@ -117,8 +117,8 @@ class IrAttachment(models.Model):
             for att in records:
                 if (
                     att.type == 'binary'
-                    and att.res_model in cfg['auto_seal_models']
-                    and att.res_id
+                    and ('*' in cfg['auto_seal_models'] or att.res_model in cfg['auto_seal_models'])
+                    and att.res_id  
                     and (att.mimetype == 'application/pdf' or (att.name or '').lower().endswith('.pdf'))
                 ):
                     try:
