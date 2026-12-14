@@ -89,3 +89,14 @@ class DeepVaultController(http.Controller):
             ],
             status=resp.status_code,
         )
+
+    @http.route('/deepvault/billing/return', type='http', auth='user')
+    def billing_return(self, api_key=None, **kwargs):
+        if not request.env.user.has_group('base.group_system'):
+            raise Forbidden()
+        clean_key = (api_key or '').strip()
+        if clean_key.startswith('dv_'):
+            request.env['ir.config_parameter'].sudo().set_param('deepvault_witness.api_key', clean_key)
+        action = request.env.ref('base_setup.action_general_configuration', raise_if_not_found=False)
+        target = f'/web#action={action.id}' if action else '/web'
+        return request.redirect(target)

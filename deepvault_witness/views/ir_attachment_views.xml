@@ -26,7 +26,11 @@
                 </header>
             </xpath>
             <xpath expr="//sheet" position="inside">
-                <group string="DeepVault Zero-Content Witness" invisible="type != 'binary'">
+                <div class="alert alert-danger mt8" role="alert"
+                     invisible="type != 'binary' or deepvault_status != 'drifted'">
+                    <strong>Tamper Alert:</strong> Local file SHA-256 no longer matches the sealed DeepVault hash.
+                </div>
+                <group string="DeepVault Witness" invisible="type != 'binary'">
                     <group>
                         <field name="deepvault_status"
                                widget="badge"

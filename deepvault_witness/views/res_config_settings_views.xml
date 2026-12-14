@@ -10,9 +10,17 @@
                     <block title="Account &amp; Trial Provisioning" name="deepvault_account_block">
                         <setting string="Plan &amp; Quota Status">
                             <div class="text-muted">Zero-content SHA-256 sealing powered by DeepVault</div>
-                            <div class="mt8">
-                                <strong><field name="deepvault_plan_tier" readonly="1"/></strong>
-                                <span class="ms-2"><field name="deepvault_quota_summary" readonly="1"/></span>
+                            <div class="mt8 d-flex align-items-center flex-wrap gap-2">
+                                <span class="badge rounded-pill text-bg-success"
+                                      invisible="deepvault_plan_tier != 'Pro Plan'">PRO</span>
+                                <span class="badge rounded-pill text-bg-info"
+                                      invisible="deepvault_plan_tier != '14-Day Free Trial'">TRIAL</span>
+                                <span class="badge rounded-pill text-bg-secondary"
+                                      invisible="deepvault_plan_tier != 'Not Connected'">NOT CONNECTED</span>
+                                <span class="badge rounded-pill text-bg-danger"
+                                      invisible="deepvault_plan_tier not in ('Auth Error', 'Unreachable')">ERROR</span>
+                                <strong><field name="deepvault_plan_tier" readonly="1" class="oe_inline"/></strong>
+                                <span class="text-muted"><field name="deepvault_quota_summary" readonly="1" class="oe_inline"/></span>
                             </div>
                             <div class="mt8">
                                 <button name="action_deepvault_start_trial"
@@ -24,7 +32,12 @@
                                         string="Upgrade to Pro ($99/mo)"
                                         type="object"
                                         class="btn-secondary me-2"
-                                        invisible="not deepvault_api_key"/>
+                                        invisible="not deepvault_api_key or deepvault_plan_tier == 'Pro Plan'"/>
+                                <button name="action_deepvault_manage_billing"
+                                        string="Manage Billing &amp; Receipts"
+                                        type="object"
+                                        class="btn-secondary me-2"
+                                        invisible="deepvault_plan_tier != 'Pro Plan'"/>
                             </div>
                         </setting>
                         <setting string="MSP / Reseller Attribution" help="Optional partner code for MSP &amp; reseller tracking.">

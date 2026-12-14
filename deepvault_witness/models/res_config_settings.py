@@ -123,26 +123,62 @@ class ResConfigSettings(models.TransientModel):
         if not api_key:
             raise UserError(_('Activate a Free Trial or enter an API Key first.'))
 
-        base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url') or 'http://localhost:8069'
+        base_url = (self.env['ir.config_parameter'].sudo().get_param('web.base.url') or 'http://localhost:8069').rstrip('/')
         payload = {
-            'return_url': f'{base_url}/web',
+            'return_url': f'{base_url}/deepvault/billing/return',
             'customer_email': self.env.user.email or self.env.company.email or None,
         }
-        resp = requests.post(
-            f'{api_url}/api/v1/billing/create-checkout-session',
-            json=payload,
-            headers=self._deepvault_headers(api_key),
-            timeout=15,
-        )
+        try:
+            resp = requests.post(
+                f'{api_url}/api/v1/billing/create-checkout-session',
+                json=payload,
+                headers=self._deepvault_headers(api_key),
+                timeout=15,
+            )
+        except requests.RequestException as exc:
+            raise UserError(_('Could not reach DeepVault API: %s', str(exc)))
         if resp.status_code != 200:
             raise UserError(_('Could not create Stripe Checkout session (%s): %s', resp.status_code, resp.text))
 
         checkout_url = resp.json().get('checkout_url')
+        if not checkout_url:
+            raise UserError(_('DeepVault did not return a Stripe Checkout URL.'))
         return {
             'type': 'ir.actions.act_url',
             'url': checkout_url,
-            'target': 'new',
+            'target': 'self',
         }
+
+    def action_deepvault_manage_billing(self):
+        self.ensure_one()
+        api_key = (self.deepvault_api_key or '').strip()
+        api_url = (self.deepvault_api_url or 'https://api.getdeepvault.com').rstrip('/')
+        if not api_key:
+            raise UserError(_('No DeepVault API Key configured.'))
+
+        base_url = (self.env['ir.config_parameter'].sudo().get_param('web.base.url') or 'http://localhost:8069').rstrip('/')
+        action = self.env.ref('base_setup.action_general_configuration', raise_if_not_found=False)
+        return_url = f'{base_url}/web#action={action.id}' if action else f'{base_url}/web'
+        try:
+            resp = requests.post(
+                f'{api_url}/api/v1/billing/create-portal-session',
+                json={'return_url': return_url},
+                headers=self._deepvault_headers(api_key),
+                timeout=15,
+            )
+        except requests.RequestException as exc:
+            raise UserError(_('Could not reach DeepVault API: %s', str(exc)))
+        if resp.status_code != 200:
+            raise UserError(_('Could not open Stripe Billing Portal (%s): %s', resp.status_code, resp.text))
+
+        portal_url = resp.json().get('portal_url')
+        if not portal_url:
+            raise UserError(_('DeepVault did not return a Stripe Billing Portal URL.'))
+        return {
+            'type': 'ir.actions.act_url',
+            'url': portal_url,
+            'target': 'new',
+        }        
 
     def action_deepvault_download_ledger(self):
         return {'type': 'ir.actions.act_url', 'url': '/deepvault/export/ledger', 'target': 'new'}
