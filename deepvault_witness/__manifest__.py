@@ -1,6 +1,6 @@
 {
     'name': 'DeepVault Witness',
-    'version': '17.0.1.0.1',
+    'version': '17.0.1.1.0',
     'category': 'Document Management',
     'summary': 'Zero-content SHA-256 cryptographic sealing, drift detection, and audit dossiers for Odoo',
     'description': """
